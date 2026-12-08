@@ -38,7 +38,7 @@ ids-project/
 | 3. Feature selection | `03_feature_selection.ipynb` | in progress |
 | 4. Vanilla GAN augmentation | `04_gan.ipynb` | to do |
 | 5. IDS models and tuning | `05_models.ipynb` | to do |
-| 6. Evaluation, security analysis, explainability | `06_evaluation.ipynb` | to do |
+| 6. Evaluation, security analysis, explainability, latency | `06_evaluation.ipynb` | to do |
 
 ## How to run (Google Colab, no GPU required)
 

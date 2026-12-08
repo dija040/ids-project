@@ -16,13 +16,15 @@ ids-project/
 │   ├── eda.py           step 1: streamed audit, duplicates, time checks
 │   ├── preprocess.py    step 2: cleaning, dedup, time-aware split
 │   ├── features.py      step 3: redundancy filter, ranking, choice of k
-│   └── gan.py           step 4: Vanilla GAN, SMOTE, synthetic-data quality checks
+│   ├── gan.py           step 4: Vanilla GAN, SMOTE, synthetic-data checks
+│   └── models.py        step 5: models, training sets, scores
 ├── notebooks/           one notebook per pipeline step, run in order
 │   ├── 00_setup_and_data_acquisition.ipynb
 │   ├── 01_eda.ipynb
 │   ├── 02_preprocessing.ipynb
 │   ├── 03_feature_selection.ipynb
-│   └── 04_gan.ipynb
+│   ├── 04_gan.ipynb
+│   └── 05_models.ipynb
 ├── docs/                proposal and design notes
 ├── reports/step_reports one short write-up per step (goal / method / results / decisions)
 ├── results/             small tables and figures used in the report (committed)
@@ -39,7 +41,7 @@ ids-project/
 | 2. Preprocessing and time-aware split | `02_preprocessing.ipynb` | done |
 | 3. Feature selection | `03_feature_selection.ipynb` | done |
 | 4. Vanilla GAN augmentation | `04_gan.ipynb` | in progress |
-| 5. IDS models and tuning | `05_models.ipynb` | to do |
+| 5. IDS models and tuning | `05_models.ipynb` | in progress |
 | 6. Evaluation, security analysis, explainability, latency | `06_evaluation.ipynb` | to do |
 
 ## How to run (Google Colab, no GPU required)

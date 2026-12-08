@@ -26,17 +26,13 @@ quality and usefulness. The test split is not opened.
    per-feature Wasserstein distance to the real training flows; the best generator is kept.
 4. **SMOTE** (Chawla et al., 2002): new flow = x + u·(x_nn − x), u ~ U(0, 1), x_nn one of the 5 nearest
    Web neighbours, in the same scaled space and with the same post-processing.
-5. **Pools:** 20,000 synthetic flows per method in `data/augmented/web_{gan,smote}.parquet`. Step 5 draws
-   from them (`gan.augmented_train(method, n, features)`) to tune the number of synthetic flows.
-6. **Quality checks:**
-   - *fidelity:* per-feature Wasserstein distance and KS statistic, plus the Spearman correlation gap;
-   - *detectability:* 5-fold ROC-AUC of a Random Forest separating real from synthetic flows;
-   - *memorisation:* distance to the closest real training record (DCR) and the share of exact copies;
-   - *coverage:* the nearest real attack of each synthetic flow;
-   - *usefulness:* a Random Forest trained with synthetic Web flows, tested on real validation flows
-     (TSTR: train on synthetic, test on real).
-
-   The real validation Web flows serve as the reference throughout.
+5. **Pools:** 20,000 synthetic flows per method in `data/augmented/web_{gan,smote}.parquet`. Step 5
+   adds 10,000 of them to the training set.
+6. **Two quality checks** (the notebook was simplified to keep it short and explainable):
+   - *realism:* per-feature histograms, the mean per-feature Wasserstein distance to the real training
+     flows, and the share of exact copies of training flows. Real validation Web flows are the reference;
+   - *usefulness:* a Random Forest trained with synthetic Web flows and tested on real validation flows
+     (TSTR, "train on synthetic, test on real"), plus a first augmentation test (real + 5,000).
 
 ## Justification
 - **Signed log:** flow features span up to 8 orders of magnitude (durations in µs, rates in packets/s).
@@ -49,15 +45,13 @@ quality and usefulness. The test split is not opened.
   discriminator without dropout peaked early, then degraded as the discriminator overfitted. This
   instability is the textbook weakness of the vanilla GAN, which checkpoint selection mitigates.
 - **SMOTE in the same space** keeps the GAN-vs-SMOTE comparison fair: only the generation mechanism differs.
-- **Judging against real validation flows:** even real flows from later in the day are separable from
-  the training flows (time drift), so "as good as real validation flows" is the realistic target.
+- **Judging against real validation flows:** they are real flows the generators never saw, so "as close
+  as real validation flows" is the realistic target.
 
 ## Results
-_Fill in from the Colab run (sections 3, 5, 8, 9)._
+_Fill in from the Colab run (sections 3, 5, 6)._
 - Best epoch: ___ · training time: ___
-- Quality (mean W1 / correlation gap / detection AUC / DCR median / exact copies):
-  real val ___ · GAN ___ · SMOTE ___
-- Coverage (Brute Force / XSS / SQLi %): real ___ · GAN ___ · SMOTE ___
+- Distance to real / copies: real val ___ · GAN ___ · SMOTE ___
 - Usefulness on validation (Web precision / recall / F1):
   real only ___ · GAN only ___ · SMOTE only ___ · real + 5k GAN ___ · real + 5k SMOTE ___
 
@@ -79,11 +73,12 @@ as much variation as changing the architecture, so the setting matters less than
 training itself. The best epoch always fell between 700 and 1,300, and quality then degraded, which
 confirms the need to keep the best checkpoint. 2,000 epochs leaves margin.
 
-On every setting, a Random Forest separates GAN flows from real ones almost perfectly (detection AUC ≈ 0.999),
+During development, extra checks were run locally; they were later removed from the notebook to keep
+it simple. On every setting, a Random Forest separates GAN flows from real ones almost perfectly (detection AUC ≈ 0.999),
 but it also separates real validation flows from real training flows (AUC 0.90). SMOTE flows are not
 detectable (AUC 0.37 < 0.5) because they are near-copies of real flows (median DCR 0.0006).
 
-Full notebook run on the slices (best epoch 1,075, 3 min of training):
+Development run on the slices, with the extended checks (best epoch 1,075, 3 min of training):
 
 | | mean W1 | correlation gap | detection AUC | DCR median | exact copies |
 |---|---|---|---|---|---|

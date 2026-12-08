@@ -52,7 +52,7 @@ Three training-set variants, each evaluated on the same untouched test set:
 1. **Original** (no rebalancing; class weights only where relevant)
 2. **SMOTE** oversampling of the Web family
 3. **Vanilla GAN** (PyTorch): one generator/discriminator pair trained on the 597 Web training
-   flows. The quality of the synthetic data is checked (distribution comparison, t-SNE,
+   flows. The quality of the synthetic data is checked (distribution comparison,
    train-on-synthetic/test-on-real) before it is added to the training set.
 
 Version 1 planned one GAN per minority class. After deduplication, the other attack families have
@@ -64,9 +64,10 @@ tens of thousands of training flows, so only Web needs augmentation.
 | Baseline | Logistic Regression | linear |
 | Model 2 | Random Forest | bagging ensemble of trees |
 | Model 3 | LightGBM | gradient boosting |
-| Model 4 | Multi-Layer Perceptron (PyTorch) | deep learning |
 
-Hyperparameters are tuned on the validation split.
+Hyperparameters are tuned on the validation split with small grids (original training set); the best
+setting of each model is then trained on the SMOTE and GAN training sets, so only the data changes.
+Each augmented set adds 10,000 synthetic Web flows.
 
 ## 7. Evaluation
 - Precision, Recall, F1 (macro and per class), **PR-AUC**, ROC-AUC, confusion matrix.
@@ -81,7 +82,7 @@ Hyperparameters are tuned on the validation split.
   (which flow characteristics reveal each attack, and which may be dataset artefacts).
 
 ## 8. Tools and planning
-Python, pandas, PyArrow, scikit-learn, imbalanced-learn, LightGBM, PyTorch, SHAP. Runs on Google
+Python, pandas, PyArrow, scikit-learn, LightGBM, PyTorch (GAN), SHAP. Runs on Google
 Colab (CPU is sufficient) with Git/GitHub for version control.
 Steps: acquisition and EDA → preprocessing and split → feature selection → GAN → models →
 evaluation and analysis → report and defense.

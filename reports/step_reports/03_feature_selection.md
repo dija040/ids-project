@@ -75,7 +75,17 @@ needs features beyond the top 15 (timing and window features).
 - *Timing* (`Flow Duration`, IAT features, rates): the attack's rhythm. Floods are fast and regular;
   brute force repeats the same short connection.
 
-`Dst Port` comparison (section 8): _to be added (not in the printout)._
+### The cost of excluding `Dst Port` (section 8)
+| Features | validation macro-F1 | validation Web F1 |
+|---|---|---|
+| top-25 (main) | 0.906 | 0.891 |
+| top-25 + `Dst Port` | 0.912 | 0.926 |
+
+Adding one feature, the destination port, raises Web F1 by 3.5 points. Web attacks all target the
+victim's web server (port 80), so in this testbed the port alone almost identifies them. This gain does not
+come from the attack's behaviour, and an attacker who uses another port (or HTTPS on 443, shared with
+normal browsing) removes it. We accept a small loss on validation in exchange for a model that learns
+behaviour. Step 6 measures the same gap on the test set.
 
 ### Local test on data slices (indicative only)
 `Dst Port` ranked 2nd of 70 (importance 0.088 vs 0.014 for a uniform share). 26 of 69 candidates

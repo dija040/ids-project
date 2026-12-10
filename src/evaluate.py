@@ -60,3 +60,33 @@ def latency(model, X: pd.DataFrame, n_batch: int = 100_000, n_single: int = 200)
         model.predict(X.iloc[i:i + 1])
     single = (time.perf_counter() - t0) / n_single
     return {"flows per second (batch)": len(Xb) / batch, "ms per single flow": 1000 * single}
+
+
+# ---------------------------------------------------------------------------
+# Step 7 - demo: the IDS as it would run on new traffic
+# ---------------------------------------------------------------------------
+def ids_decision(model, X: pd.DataFrame, threshold: float) -> pd.DataFrame:
+    """Alert if P(attack) = 1 - P(Benign) >= threshold; the alert names the most probable attack family."""
+    proba = model.predict_proba(X)
+    classes = list(model.classes_)
+    b = classes.index("Benign")
+    score = 1 - proba[:, b]
+    attack_only = proba.copy()
+    attack_only[:, b] = -1
+    family = np.asarray(classes)[attack_only.argmax(axis=1)]
+    alert = score >= threshold
+    return pd.DataFrame({"P(attack)": score, "alert": alert,
+                         "decision": np.where(alert, family, "Benign")}, index=X.index)
+
+
+def top_reasons(model, X: pd.DataFrame, family: str, n: int = 3) -> list[str]:
+    """For each flow, the n features that pushed it most towards `family` (SHAP), with their values."""
+    import shap
+    sv = shap.TreeExplainer(model).shap_values(X)
+    k = list(model.classes_).index(family)
+    sv = sv[k] if isinstance(sv, list) else np.asarray(sv)[:, :, k]
+    out = []
+    for i in range(len(X)):
+        top = np.argsort(-sv[i])[:n]
+        out.append(", ".join(f"{X.columns[j]} = {X.iloc[i, j]:g}" for j in top))
+    return out

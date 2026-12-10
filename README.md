@@ -17,14 +17,17 @@ ids-project/
 │   ├── preprocess.py    step 2: cleaning, dedup, time-aware split
 │   ├── features.py      step 3: redundancy filter, ranking, choice of k
 │   ├── gan.py           step 4: Vanilla GAN, SMOTE, synthetic-data checks
-│   └── models.py        step 5: models, training sets, scores
+│   ├── models.py        step 5: models, training sets, scores
+│   └── evaluate.py      steps 6-7: test scores, security analyses, demo helpers
 ├── notebooks/           one notebook per pipeline step, run in order
 │   ├── 00_setup_and_data_acquisition.ipynb
 │   ├── 01_eda.ipynb
 │   ├── 02_preprocessing.ipynb
 │   ├── 03_feature_selection.ipynb
 │   ├── 04_gan.ipynb
-│   └── 05_models.ipynb
+│   ├── 05_models.ipynb
+│   ├── 06_evaluation.ipynb
+│   └── 07_demo.ipynb
 ├── docs/                proposal and design notes
 ├── reports/step_reports one short write-up per step (goal / method / results / decisions)
 ├── results/             small tables and figures used in the report (committed)
@@ -43,6 +46,7 @@ ids-project/
 | 4. Vanilla GAN augmentation | `04_gan.ipynb` | done |
 | 5. IDS models and tuning | `05_models.ipynb` | done |
 | 6. Evaluation, security analysis, explainability, latency | `06_evaluation.ipynb` | done |
+| 7. Demo: alerts on new flows | `07_demo.ipynb` | to run on Colab |
 
 ## How to run (Google Colab, no GPU required)
 
@@ -72,9 +76,16 @@ Dataset page: https://www.unb.ca/cic/datasets/ids-2018.html
 
 - Global seed `SEED = 42` in `src/config.py`, applied with `set_seed()` in every notebook.
 - Raw data is never modified; every transformation is code in this repository.
+- The test split is opened only in `06_evaluation.ipynb`; every choice (features, hyperparameters,
+  best model, alert thresholds) is made on the validation split.
+- Notebooks must be run in order: each one reads the files written by the previous ones in
+  `MyDrive/ids-project/data/` and `results/`. Run 05, 06 and 07 in the same Colab session
+  if possible, so that the saved models are reloaded with the same library versions.
+- The last cell of `07_demo.ipynb` prints the exact library versions used; they are frozen
+  in `requirements.txt`.
 
-## AI usage declaration
+## Reports
 
-This project was built with the assistance of Claude (Anthropic) as a coding and
-explanation assistant. Details on what was generated, and what was verified and how,
-are given in the report.
+- `reports/step_reports/`: one write-up per step (method, justification, results).
+- `reports/final_report.md`: the project report (draft).
+- `reports/slides_outline.md`: plan of the defense slides.

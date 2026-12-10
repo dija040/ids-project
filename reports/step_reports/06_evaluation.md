@@ -24,20 +24,19 @@ simple evasion, explainability and latency.
 ## Results
 
 ### 1. The 9 models on test
-| Model | Training set | macro-F1 | Web precision | Web recall | Web F1 | FAR |
-|---|---|---|---|---|---|---|
-| Logistic Regression | original | 0.675 | 0.661 | 0.296 | 0.409 | 8.1% |
-| | + SMOTE | 0.619 | 0.013 | 0.680 | 0.026 | 8.5% |
-| | + GAN | 0.622 | 0.019 | 0.648 | 0.036 | 8.3% |
-| Random Forest | original | 0.774 | 0.232 | 0.752 | 0.355 | 1.8% |
-| | + SMOTE | 0.771 | 0.206 | 0.776 | 0.325 | 1.8% |
-| | + GAN | 0.770 | 0.203 | 0.760 | 0.320 | 1.8% |
-| LightGBM | original | 0.770 | 0.168 | **0.840** | 0.280 | 1.1% |
-| | + SMOTE | 0.779 | 0.212 | 0.832 | 0.338 | 1.1% |
-| | **+ GAN** | **0.835** | **0.681** | 0.784 | **0.729** | 1.1% |
+| Model | Training set | macro-F1 | Web precision | Web recall | Web F1 | Detection rate | FAR | Alert ROC-AUC | Alert PR-AUC |
+|---|---|---|---|---|---|---|---|---|---|
+| Logistic Regression | original | 0.675 | 0.661 | 0.296 | 0.409 | 0.842 | 8.1% | 0.937 | 0.776 |
+| | + SMOTE | 0.619 | 0.013 | 0.680 | 0.026 | 0.842 | 8.5% | 0.935 | 0.766 |
+| | + GAN | 0.622 | 0.019 | 0.648 | 0.036 | 0.842 | 8.3% | 0.936 | 0.772 |
+| Random Forest | original | 0.774 | 0.232 | 0.752 | 0.355 | 0.912 | 1.8% | 0.986 | 0.957 |
+| | + SMOTE | 0.771 | 0.206 | 0.776 | 0.326 | 0.912 | 1.8% | 0.986 | 0.958 |
+| | + GAN | 0.770 | 0.203 | 0.760 | 0.320 | 0.912 | 1.8% | **0.986** | **0.960** |
+| LightGBM | original | 0.770 | 0.168 | **0.840** | 0.280 | 0.910 | 1.1% | 0.980 | 0.950 |
+| | + SMOTE | 0.779 | 0.212 | 0.832 | 0.338 | 0.910 | 1.1% | 0.979 | 0.950 |
+| | **+ GAN** | **0.835** | **0.681** | 0.784 | **0.729** | 0.911 | **1.1%** | 0.981 | 0.951 |
 
-(Web F1 computed from precision and recall. The ROC-AUC and PR-AUC columns are in
-`results/tables/06_test_results.csv`; they were cut off in the PDF export.)
+Detection rate, FAR and the two AUCs describe the **alert** (any attack vs Benign, score 1 − P(Benign)).
 
 **Reading: the answer to the project's question.**
 - **Validation and test agree.** LightGBM + GAN is first on both (macro-F1 0.834 → 0.835), and
@@ -52,6 +51,12 @@ simple evasion, explainability and latency.
 - **Why the GAN beats SMOTE here.** SMOTE's flows lie between real Web flows (12.6% exact copies,
   step 4), so they add almost nothing new. The GAN's flows are more varied and teach LightGBM a
   tighter Web region, which excludes many Benign flows.
+- **The alert view barely depends on the training set.** Detection rate, FAR and both AUCs move by
+  less than 0.005 with SMOTE or the GAN: Web is 0.06% of the attacks, so the synthetic Web flows only
+  change *which family* is named, not *whether* an alert is raised.
+- **Random Forest has the best threshold-free alert score** (ROC-AUC 0.986, PR-AUC 0.96, against 0.981
+  and 0.95 for LightGBM). The AUCs average over every threshold, including very permissive ones; at the
+  strict thresholds a SOC would use (§3), LightGBM is ahead. The baseline is far behind (PR-AUC 0.77).
 - **Caution:** 125 Web flows in test, one training run per setting, one GAN. A few flows move Web
   precision by several points.
 
@@ -90,11 +95,11 @@ then applied to test.
 
 | Model (training set: GAN) | target FAR 1% | 0.1% | 0.01% |
 |---|---|---|---|
-| LightGBM: detection rate / test FAR | ≈ 0.90 / 0.65% | **0.887 / < 0.005%** | 0.884 / < 0.005% |
+| LightGBM: detection rate / test FAR | 0.907 / 0.65% | **0.887 / < 0.005%** | 0.884 / < 0.005% |
 | Random Forest | ≈ 0.89 / 0.66% | 0.858 / < 0.005% | 0.818 / < 0.005% |
 | Logistic Regression | ≈ 0.64 / 1.07% | 0.171 / 0.13% | 0.001 / 0.04% |
 
-(Other training sets: within 0.01 of these values. "≈": last digit cut off in the PDF.)
+(Other training sets: within 0.01 of these values. "≈": rounded, last digit not in the export.)
 
 **Reading: the most useful result for a SOC.**
 - **The default decision is a poor operating point.** Predicting the most probable class gives
@@ -104,6 +109,9 @@ then applied to test.
   detection.
 - **Why so cheap:** the attacks given up are almost only Infiltration and some Bot flows, which the
   model misses anyway.
+- **At strict thresholds LightGBM beats Random Forest** (0.887 vs 0.858 at 0.1% FAR; 0.884 vs 0.818 at
+  0.01%), although Random Forest has the higher AUCs. The low-FAR end of the curve is the part that
+  matters in operation.
 - **The thresholds transfer well over time for the trees.** The test FAR stays at or below its
   target, although test comes later in each day than validation.
 - **They transfer poorly for Logistic Regression:** its test FAR is up to 4× its target.

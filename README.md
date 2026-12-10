@@ -87,6 +87,13 @@ Dataset page: https://www.unb.ca/cic/datasets/ids-2018.html
 ## Reports
 
 - `reports/step_reports/`: one write-up per step (method, justification, results).
-- `reports/final_report.md`: the project report (draft).
+- `reports/final_report.pdf`: the project report (12 pages, figures included).
+- `reports/final_report.md`: its source; `reports/build_pdf.py` turns it into the PDF (Python-Markdown, then print to PDF from Edge or Chrome).
 - `reports/slides_outline.md`: plan of the defense slides and questions to prepare.
 - `reports/defense_slides.pptx`: the defense slides (12 slides, speaker notes included).
+
+## AI assistance
+
+An AI assistant (Claude, by Anthropic) helped with explanations, code suggestions, debugging and
+wording. The design decisions, the runs on Colab and the interpretation of the results are mine. The
+full declaration is at the end of the report.

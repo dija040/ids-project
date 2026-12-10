@@ -48,12 +48,42 @@ quality and usefulness. The test split is not opened.
 - **Judging against real validation flows:** they are real flows the generators never saw, so "as close
   as real validation flows" is the realistic target.
 
-## Results
-_Fill in from the Colab run (sections 3, 5, 6)._
-- Best epoch: ___ · training time: ___
-- Distance to real / copies: real val ___ · GAN ___ · SMOTE ___
-- Usefulness on validation (Web precision / recall / F1):
-  real only ___ · GAN only ___ · SMOTE only ___ · real + 5k GAN ___ · real + 5k SMOTE ___
+## Results (full run on Colab, 25 features)
+
+### Training
+Trained in 58 s; **best generator at epoch 750**. After it, D(real) slowly rises (0.50 → 0.56) and D(fake)
+falls (0.40 → 0.34): the discriminator starts to win, and the distance to the real flows climbs back
+(about 0.09 → 0.16 at epoch 2,000). This is the expected vanilla-GAN degradation, and keeping the best
+checkpoint avoids it.
+
+### Check 1: realism
+| | distance to real (mean W1) | copies of training flows |
+|---|---|---|
+| real validation flows (reference) | 0.028 | 3.1% |
+| **GAN** | **0.089** | **0%** |
+| SMOTE | 0.004 | 12.6% |
+
+The GAN reproduces the main peaks (e.g. the "no payload" flows at 0) but smooths the sharp spikes of
+real traffic, and sometimes puts mass where real flows have none. It is about 3× further from the
+training flows than real validation flows are, but it never copies. SMOTE is almost identical to
+the training flows, and one in eight of its flows is an exact copy: it mostly replays real data.
+
+### Check 2: usefulness (Random Forest, stratified validation sample, 128 real Web flows)
+| Web training data | Web precision | Web recall | Web F1 | macro-F1 |
+|---|---|---|---|---|
+| real only (597) | 0.851 | 0.938 | 0.892 | 0.903 |
+| GAN only (597, no real flow) | 0.979 | 0.367 | 0.534 | 0.852 |
+| SMOTE only (597) | 1.000 | 0.492 | 0.660 | 0.870 |
+| real + 5,000 GAN | 0.765 | 0.969 | 0.855 | 0.898 |
+| real + 5,000 SMOTE | 0.837 | 0.961 | 0.895 | 0.904 |
+
+**Reading:**
+- *GAN only*: a classifier that never saw a real Web flow still finds 37% of real Web attacks, with
+  98% precision. The GAN learned a real part of the Web signature, but not all of it; SMOTE (49%)
+  captures more, because it stays on the real flows.
+- *Augmentation*: both raise Web recall by about 3 points (0.94 → 0.97). SMOTE costs 1.4 points of
+  precision; the GAN costs 8.6. The GAN's less faithful flows spill into regions of other traffic,
+  so the classifier raises more false Web alerts. This is the trade-off measured in step 5 with tuned models.
 
 ### Local test on data slices (indicative only)
 The slices contain the same Web training flows as the full data (385 / 159 / 54). With the 15 features

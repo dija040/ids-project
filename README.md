@@ -40,9 +40,9 @@ ids-project/
 | 1. Exploratory data analysis | `01_eda.ipynb` | done |
 | 2. Preprocessing and time-aware split | `02_preprocessing.ipynb` | done |
 | 3. Feature selection | `03_feature_selection.ipynb` | done |
-| 4. Vanilla GAN augmentation | `04_gan.ipynb` | in progress |
-| 5. IDS models and tuning | `05_models.ipynb` | in progress |
-| 6. Evaluation, security analysis, explainability, latency | `06_evaluation.ipynb` | to do |
+| 4. Vanilla GAN augmentation | `04_gan.ipynb` | done |
+| 5. IDS models and tuning | `05_models.ipynb` | done |
+| 6. Evaluation, security analysis, explainability, latency | `06_evaluation.ipynb` | in progress |
 
 ## How to run (Google Colab, no GPU required)
 

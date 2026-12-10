@@ -88,4 +88,5 @@ Dataset page: https://www.unb.ca/cic/datasets/ids-2018.html
 
 - `reports/step_reports/`: one write-up per step (method, justification, results).
 - `reports/final_report.md`: the project report (draft).
-- `reports/slides_outline.md`: plan of the defense slides.
+- `reports/slides_outline.md`: plan of the defense slides and questions to prepare.
+- `reports/defense_slides.pptx`: the defense slides (12 slides, speaker notes included).

@@ -46,7 +46,7 @@ ids-project/
 | 4. Vanilla GAN augmentation | `04_gan.ipynb` | done |
 | 5. IDS models and tuning | `05_models.ipynb` | done |
 | 6. Evaluation, security analysis, explainability, latency | `06_evaluation.ipynb` | done |
-| 7. Demo: alerts on new flows | `07_demo.ipynb` | to run on Colab |
+| 7. Demo: alerts on new flows | `07_demo.ipynb` | done |
 
 ## How to run (Google Colab, no GPU required)
 

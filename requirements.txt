@@ -1,13 +1,14 @@
-# Python 3.10+ (Google Colab ships 3.11/3.12)
-# Lower bounds only for now; exact versions will be frozen from the Colab
-# environment once the pipeline runs end to end (reproducibility requirement).
-numpy>=1.26
-pandas>=2.1
-pyarrow>=14
-scikit-learn>=1.4
-lightgbm>=4.0
-torch>=2.2
-shap>=0.45
-matplotlib>=3.8
-seaborn>=0.13
+# Exact versions of the Google Colab session used for the final runs (Python 3.13),
+# printed by the last cell of notebooks/07_demo.ipynb.
+# Colab installs the CPU build of PyTorch; `pip install torch==2.14.1` gives the same version.
+numpy==2.4.6
+pandas==2.2.3
+pyarrow==23.0.1
+scikit-learn==1.6.1
+lightgbm==4.6.0
+torch==2.14.1
+shap==0.54.1
+matplotlib==3.10.0
+seaborn==0.13.2
+joblib==1.6.0
 jupyter
